@@ -1,0 +1,729 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What's Next</title>
+<style>
+  :root { --ink:#111111; --muted:#6F6F6F; --line:#D3E1DA; --hover:rgba(79,138,120,.10); --sage:#4F8A78;
+          --sage-deep:#3E7666; --apricot:#E9946E; --clay:#C4664A; --card:rgba(255,255,255,.28); }
+  * { box-sizing: border-box; }
+  ::selection { background:#F6CDB6; color:var(--ink); }
+  html { background:#EBEFEA; }
+  @font-face { font-family:"Figtree"; src:url("/figtree.woff2") format("woff2"); font-weight:300 900; font-display:swap; }
+  body { margin:0; font-family: "Figtree", "Avenir Next", "Segoe UI", Helvetica, Arial, sans-serif;
+         color:var(--ink); min-height:100vh; background:#EBEFEA; }
+  #now { min-height:100vh; display:flex; flex-direction:column; align-items:center; justify-content:center;
+         padding:32px 16px; text-align:center; position:relative; }
+  .main-head { display:flex; align-items:center; justify-content:center; gap:10px; max-width:800px; margin:0 0 36px; }
+  #now h1 { max-width:760px; font-size:32px;
+           line-height:1.35; margin:0; font-weight:400; cursor:pointer; letter-spacing:-.005em; }
+  #now h1.empty { cursor:default; }
+  .icon-btn.back-btn { flex:none; width:34px; height:34px; }
+  .icon-btn.back-btn svg { width:18px; height:18px; }
+  .icon-btn.back-btn:hover { background:var(--hover); color:var(--ink); }
+  #main-back[hidden] { display:none; }
+  .task-text { border-radius:6px; outline:none; }
+  .task-text.editing { cursor:text; background:#fff; box-shadow:0 0 0 6px #fff; }
+  .actions { display:flex; gap:12px; justify-content:center; }
+  .actions[hidden] { display:none; }
+  button { font:inherit; font-size:16px; border-radius:999px; padding:12px 28px; cursor:pointer; border:1px solid var(--sage);
+           transition:background .15s, color .15s, transform .1s; }
+  button:active:not(:disabled) { transform:translateY(1px); }
+  button:disabled { opacity:.5; cursor:default; }
+  #done-btn { background:var(--sage); color:#fff; box-shadow:0 4px 14px rgba(79,138,120,.28); }
+  #done-btn:hover { background:var(--sage-deep); }
+  #break-btn { background:rgba(255,255,255,.5); color:var(--sage-deep); }
+  #break-btn:hover { background:#fff; }
+  #help-btn { background:transparent; color:var(--sage-deep); box-shadow:inset 0 0 0 1.5px rgba(79,138,120,.35); }
+  #help-btn:hover { background:rgba(255,255,255,.6); }
+  #help-btn:disabled { opacity:.6; cursor:default; }
+  .actions button[hidden] { display:none; }
+  .links { list-style:none; padding:0; text-align:left; }
+  #links { margin:-12px 0 32px; width:min(520px, 100%); font-size:16px; }
+  #later li.item { flex-wrap:wrap; }
+  #later li.item > .links { flex-basis:100%; margin:2px 0 10px; font-size:15px; }
+  #links[hidden], #steps[hidden] { display:none; }
+  .links li { border-top:1px solid var(--line); display:flex; align-items:stretch; }
+  .links li:last-child { border-bottom:1px solid var(--line); }
+  .links a.source { flex:1; min-width:0; display:flex; gap:14px; align-items:baseline; padding:10px 4px; color:var(--ink); text-decoration:none; }
+  .links li:hover { background:var(--hover); }
+  .links .kind { width:64px; flex:none; font-size:12px; letter-spacing:.06em; text-transform:uppercase; color:var(--muted); }
+  .links .body { display:flex; flex-direction:column; min-width:0; }
+  .links .preview { font-size:13px; color:var(--muted); white-space:nowrap; overflow:hidden; text-overflow:ellipsis; margin-top:2px; }
+  .links .preview:empty { display:none; }
+  .links a.saved { align-self:center; padding:0 8px; font-size:12px; color:var(--muted); text-decoration:none; visibility:hidden; }
+  .links li:hover a.saved { visibility:visible; }
+  .links .none { padding:10px 4px; color:var(--muted); font-size:14px; border:0; }
+  #steps { list-style:none; margin:-12px 0 32px; padding:0; text-align:left; font-size:18px; line-height:1.45; }
+  #steps li { display:flex; gap:12px; align-items:flex-start; padding:7px 0; }
+  #steps input { width:18px; height:18px; margin-top:4px; accent-color:var(--sage); flex:none; }
+  #steps .task-text { cursor:pointer; }
+  #steps li:hover .task-text:not(.editing) { text-decoration:underline; text-underline-offset:3px; text-decoration-thickness:1px; }
+  #steps li.checked .task-text { color:var(--muted); text-decoration:line-through; }
+  .scroll-hint { position:absolute; bottom:24px; font-size:13px; color:var(--muted); text-decoration:none; }
+  #status { position:absolute; top:20px; font-size:13px; color:var(--muted); }
+  #checked { margin-top:40px; font-size:13px; color:var(--muted); }
+  #checked button { font-size:13px; padding:2px 12px; border-radius:999px; border-color:var(--line); background:transparent; color:var(--muted); margin-left:6px; }
+  #checked button:hover { color:var(--sage-deep); border-color:var(--sage); }
+  #later { max-width:720px; margin:0 auto 64px; padding:20px 20px 28px; background:var(--card); border-radius:22px;
+           border:1px solid rgba(255,255,255,.5); }
+  #later[hidden] { display:none; }
+  #later h2 { font-size:12px; letter-spacing:.1em; text-transform:uppercase; color:var(--sage); font-weight:600; margin:18px 0 10px; }
+  #later ol li::marker { color:var(--apricot); font-weight:600; }
+  #later ol { margin:0; padding-left:22px; line-height:1.5; }
+  #later ol li { padding:7px 0; }
+  #later ol li, details li { cursor:pointer; border-radius:8px; margin-left:-8px; padding-left:8px; }
+  #later ol li:hover, details li:hover { background:var(--hover); }
+  details { margin-top:32px; }
+  details[hidden] { display:none; }
+  summary { cursor:pointer; color:var(--muted); font-size:14px; }
+  details ul { padding-left:20px; line-height:1.5; color:var(--muted); }
+  details li { padding:3px 0; }
+  details + details { margin-top:14px; }
+  .until { margin-left:8px; font-size:13px; opacity:.8; }
+  /* Each list item: drag handle, text, and edit/delete on hover. */
+  #later li.item { display:flex; align-items:baseline; gap:8px; }
+  #later li.item .task-text { flex:1; min-width:0; }
+
+  .tools { display:flex; gap:2px; flex:none; opacity:0; }
+  #later li.item:hover .tools, #later li.item:focus-within .tools { opacity:1; }
+  .icon-btn { display:inline-flex; align-items:center; justify-content:center; width:28px; height:28px; padding:0; border:0;
+              border-radius:999px; background:transparent; color:var(--muted); }
+  .icon-btn svg { width:16px; height:16px; }
+  .icon-btn.focus-btn:hover { background:rgba(233,148,110,.18); color:var(--clay); }
+  .icon-btn.help-btn:hover { background:rgba(79,138,120,.14); color:var(--sage-deep); }
+  .icon-btn.delete-btn:hover { background:rgba(196,102,74,.12); color:var(--clay); }
+  .tools { align-self:center; }
+  li.dragging { opacity:.4; }
+  /* Dropping a to-do onto another parks it until that one is done. */
+  .drop-into { background:rgba(233,148,110,.16) !important; box-shadow:inset 0 0 0 1.5px var(--apricot); border-radius:8px; }
+  /* Checking a task off: the circle fills, the text crosses out, the row folds away. */
+  .icon-btn.check:hover { background:rgba(79,138,120,.14); color:var(--sage-deep); }
+  li.completing .tools { opacity:1; }
+  li.completing .icon-btn.check { background:var(--sage); color:#fff; transform:scale(1.15); }
+  li.completing .task-text { color:var(--muted); text-decoration:line-through; text-decoration-color:var(--apricot);
+                             text-decoration-thickness:2px; transition:color .3s; }
+  li.completing { animation:fold .45s ease-in .35s forwards; }
+  @keyframes fold { to { opacity:0; transform:translateX(24px); } }
+  #confetti { position:fixed; inset:0; pointer-events:none; z-index:50; }
+  .toast.win { background:var(--sage); color:#fff; font-size:16px; padding:12px 22px; border-radius:999px;
+               box-shadow:0 8px 24px rgba(79,138,120,.35); }
+  .toast.win b { font-weight:600; }
+  #next-list, #rest-list { min-height:8px; }
+  .main-tools { display:flex; gap:4px; justify-content:center; margin:-26px 0 22px; opacity:.5; }
+  .main-tools:hover { opacity:1; }
+  .main-tools[hidden] { display:none; }
+  .source-link { display:inline-flex; align-self:center; flex:none; color:var(--muted); padding:3px; border:0;
+                 border-radius:6px; background:transparent; cursor:pointer; }
+  .source-link[aria-expanded="true"] { color:var(--ink); background:var(--hover); }
+  .source-link:hover { color:var(--ink); background:var(--hover); }
+  .source-link svg { width:15px; height:15px; }
+  #main-source[hidden], #main-collapse[hidden] { display:none; }
+  #main-collapse svg { transition:transform .2s; }
+  #main-collapse[aria-expanded="false"] svg { transform:rotate(-90deg); }
+  #add-form { margin:24px 0 0; }
+  #add-form { display:flex; align-items:center; gap:8px; background:#fff; border-radius:14px; padding:2px 6px 2px 14px;
+              border:1px solid var(--line); transition:border-color .15s, box-shadow .15s; }
+  #add-form:focus-within { border-color:var(--sage); box-shadow:0 0 0 4px rgba(79,138,120,.12); }
+  #add-input { flex:1; min-width:0; font:inherit; font-size:15px; color:var(--ink); background:transparent; border:0; padding:10px 0; outline:none; }
+  #add-form .hint { display:inline-flex; color:var(--muted); }
+  #add-form .hint svg { width:16px; height:16px; }
+  #add-form.reminder .hint { color:var(--apricot); }
+  #add-form.reminder { border-color:var(--apricot); box-shadow:0 0 0 4px rgba(233,148,110,.15); }
+  .until.timed { color:var(--clay); opacity:1; }
+  #reminded-tag { display:inline-flex; align-items:center; gap:6px; margin-bottom:14px; font-size:12px; letter-spacing:.1em;
+                  text-transform:uppercase; color:var(--clay); background:rgba(233,148,110,.16); padding:4px 12px; border-radius:999px; }
+  #reminded-tag svg { width:14px; height:14px; }
+  #reminded-tag[hidden] { display:none; }
+  #add-input::placeholder { color:var(--muted); opacity:.8; }
+  .toast { position:fixed; left:50%; bottom:24px; transform:translateX(-50%); background:var(--ink); color:#F6EFE6;
+           padding:10px 18px; border-radius:10px; font-size:14px; opacity:0; transition:opacity .2s; pointer-events:none; }
+  .toast.show { opacity:1; }
+</style>
+</head>
+<body>
+<section id="now">
+  <div id="status"></div>
+  <div id="reminded-tag" hidden></div>
+  <div class="main-head">
+    <button id="main-back" type="button" class="icon-btn back-btn" title="Back to parent" aria-label="Back to parent" hidden></button>
+    <h1 id="main-title" class="task-text empty" title="Double-click to edit."></h1>
+  </div>
+  <div class="main-tools" id="main-tools" hidden>
+    <button id="main-source" type="button" class="source-link" title="Sources" aria-label="Sources" hidden></button>
+    <button id="main-delete" type="button" class="icon-btn delete-btn" title="Delete" aria-label="Delete"></button>
+    <button id="main-collapse" type="button" class="icon-btn" title="Hide steps" aria-label="Hide steps" aria-expanded="true" hidden></button>
+  </div>
+  <ul id="links" class="links" hidden></ul>
+  <ul id="steps" hidden></ul>
+  <div class="actions" id="actions" hidden>
+    <button id="break-btn" type="button">Break down</button>
+    <button id="help-btn" type="button" title="Start a chat with your agent about this to-do">Ask for help</button>
+    <button id="done-btn" type="button">Done</button>
+  </div>
+  <a class="scroll-hint" id="scroll-hint" href="#later" hidden>Up next</a>
+</section>
+
+<section id="later" hidden>
+  <h2>Up next</h2>
+  <ol id="next-list"></ol>
+  <details id="rest">
+    <summary id="rest-summary"></summary>
+    <ul id="rest-list"></ul>
+  </details>
+  <details id="waiting">
+    <summary id="waiting-summary"></summary>
+    <ul id="waiting-list"></ul>
+  </details>
+  <form id="add-form">
+    <input id="add-input" type="text" autocomplete="off" maxlength="300"
+           placeholder="Add a to-do or reminder">
+    <span class="hint" id="add-hint"></span>
+  </form>
+  <div id="checked"></div>
+</section>
+<div class="toast" id="toast"></div>
+<canvas id="confetti"></canvas>
+<script>
+  let view = null;
+  let editing = null;
+  let dragged = null;
+  let pending = null;
+  let pollTimer = null;
+  const $ = (id) => document.getElementById(id);
+  const svg = (body) => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${body}</svg>`;
+  const ICONS = {
+    focus: svg('<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3.5"/><circle cx="12" cy="12" r=".8" fill="currentColor"/>'),
+    trash: svg('<path d="M4 7h16M10 11v6M14 11v6M6 7l1 12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2l1-12M9 7V4h6v3"/>'),
+    bell: svg('<path d="M6 16v-5a6 6 0 0 1 12 0v5l1.5 2h-15z"/><path d="M10 20a2 2 0 0 0 4 0"/>'),
+    plus: svg('<path d="M12 5v14M5 12h14"/>'),
+    help: svg('<path d="M5 18.5V7a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2H8z"/><path d="M10.2 9.2a1.9 1.9 0 1 1 2.6 1.8c-.5.2-.8.6-.8 1.1"/><circle cx="12" cy="13.9" r=".5" fill="currentColor"/>'),
+    tick: svg('<path d="M5 12.5l4.5 4.5L19 7.5"/>'),
+    link: svg('<path d="M10 14a4 4 0 0 0 5.66 0l3-3a4 4 0 0 0-5.66-5.66l-1 1"/><path d="M14 10a4 4 0 0 0-5.66 0l-3 3a4 4 0 0 0 5.66 5.66l1-1"/>'),
+    chevron: svg('<path d="M6 9l6 6 6-6"/>'),
+    back: svg('<path d="M19 12H5"/><path d="M12 19l-7-7 7-7"/>'),
+  };
+  // The rows whose sources are open, kept across redraws.
+  const openRowSources = new Set();
+  function toggleRowSources(id) {
+    if (!view || window.getSelection()?.toString()) return;
+    const task = [...view.up_next, ...view.rest, ...view.waiting].find((t) => t.id === id);
+    if (!task || !(task.links || []).length) return;
+    if (openRowSources.has(id)) openRowSources.delete(id); else openRowSources.add(id);
+    render(view);
+  }
+  // The tasks whose step list is folded away, kept across reloads.
+  const collapsedSteps = new Set(JSON.parse(localStorage.getItem("collapsedSteps") || "[]"));
+  const isReminder = (text) => /^\s*remind me\b/i.test(text);
+
+  function toast(text) {
+    const el = $("toast");
+    el.textContent = text;
+    el.classList.remove("win");
+    el.classList.add("show");
+    clearTimeout(el._t);
+    el._t = setTimeout(() => el.classList.remove("show"), 2200);
+  }
+
+  async function call(method, url, body) {
+    const resp = await fetch(url, {
+      method,
+      headers: body ? { "Content-Type": "application/json" } : {},
+      body: body ? JSON.stringify(body) : undefined,
+    });
+    const data = await resp.json();
+    if (!resp.ok) { toast(data.error || "That didn't work."); return null; }
+    return data;
+  }
+
+  function timeAgo(iso) {
+    const mins = Math.round((Date.now() - new Date(iso)) / 60000);
+    if (mins < 1) return "just now";
+    if (mins < 60) return `${mins} min ago`;
+    const hrs = Math.round(mins / 60);
+    return hrs < 24 ? `${hrs} hr ago` : new Date(iso).toLocaleDateString();
+  }
+
+  function listItem(task, draggable) {
+    const li = document.createElement("li");
+    li.className = "item";
+    li.dataset.itemId = task.id;
+    if (task.url) li.dataset.url = task.url;
+    // The whole row drags to reorder; clicking the row expands or collapses its sources under it.
+    if (draggable) li.draggable = true;
+    const span = document.createElement("span");
+    span.className = "task-text";
+    span.textContent = task.title;
+    const tools = document.createElement("span");
+    tools.className = "tools";
+    tools.innerHTML =
+      `<button type="button" class="icon-btn check" title="Done" aria-label="Mark done">${ICONS.tick}</button>` +
+      `<button type="button" class="icon-btn focus-btn" title="Make this my focus" aria-label="Make this my focus">${ICONS.focus}</button>` +
+      `<button type="button" class="icon-btn help-btn" title="Ask for help" aria-label="Ask for help">${ICONS.help}</button>` +
+      `<button type="button" class="icon-btn delete-btn" title="Delete" aria-label="Delete">${ICONS.trash}</button>`;
+    li.append(span);
+    const links = task.links || [];
+    const isOpen = links.length > 0 && openRowSources.has(task.id);
+    if (links.length) li.setAttribute("aria-expanded", String(isOpen));
+    li.classList.toggle("expanded", isOpen);
+    li.append(tools);
+    if (isOpen) {
+      const list = document.createElement("ul");
+      list.className = "links";
+      fillLinks(list, links);
+      li.append(list);
+    }
+    return li;
+  }
+
+  function render(next) {
+    if (editing || dragged) { pending = next; return; }  // never clobber typing or a drag in progress
+    pending = null;
+    const linksWereOpen = !$("links").hidden && view && next.main && view.main && view.main.id === next.main.id && view.main.step === next.main.step;
+    view = next;
+    const main = view.main;
+    const title = $("main-title");
+
+    // Top of the screen: only while checking or when something went wrong.
+    $("status").textContent = view.refreshing ? "Checking Slack, Fellow, Notion, your Google Docs and your calendar..." : (view.refresh_error || "");
+    // Below the fold: when it last looked, and a way to look again.
+    const checked = $("checked");
+    // While a check runs there is no button, so say so here too rather than showing an old time with nothing to press.
+    checked.textContent = view.refreshing ? "Checking now..." : (view.last_refresh ? `Checked ${timeAgo(view.last_refresh)}` : "");
+    if (!view.refreshing && view.last_refresh) {
+      const again = document.createElement("button");
+      again.id = "refresh-btn";
+      again.type = "button";
+      again.textContent = "Check again";
+      again.onclick = async () => { const v = await call("POST", "/api/refresh"); if (v) { render(v); poll(); } };
+      checked.appendChild(again);
+    }
+
+    if (!main) {
+      title.textContent = view.refreshing ? "Looking for what needs you..." : "That's it for now.";
+      title.classList.add("empty");
+      $("actions").hidden = true;
+      $("main-tools").hidden = true;
+      $("main-back").hidden = true;
+      $("main-collapse").hidden = true;
+      $("links").hidden = true;
+      $("steps").hidden = true;
+      $("reminded-tag").hidden = true;
+    } else {
+      $("reminded-tag").hidden = !main.reminded;
+      $("main-back").hidden = main.step === null;
+      title.textContent = main.title;
+      title.classList.remove("empty");
+      title.dataset.itemId = main.id;
+      $("actions").hidden = false;
+      $("main-tools").hidden = false;
+      // Done, Break down (until it has steps) and Later.
+      $("done-btn").hidden = false;
+      $("break-btn").hidden = main.step !== null || Boolean(main.steps);
+      $("main-source").hidden = !(main.links || []).length;
+      renderSteps(main);
+      if (linksWereOpen) renderLinks(main); else $("links").hidden = true;
+      $("main-source").setAttribute("aria-expanded", String(!$("links").hidden));
+    }
+
+    const nextList = $("next-list");
+    nextList.innerHTML = "";
+    view.up_next.forEach((t) => nextList.appendChild(listItem(t, true)));
+    const restList = $("rest-list");
+    restList.innerHTML = "";
+    view.rest.forEach((t) => restList.appendChild(listItem(t, true)));
+    $("rest-summary").textContent = `Everything else (${view.rest.length})`;
+    $("rest").hidden = view.rest.length === 0;
+    const waitList = $("waiting-list");
+    waitList.innerHTML = "";
+    view.waiting.forEach((t) => {
+      const li = listItem(t);
+      const until = document.createElement("span");
+      until.className = t.remind_at ? "until timed" : "until";
+      until.textContent = t.after ? `after ${t.waiting_for}` : t.remind_at ? `back ${t.waiting_for}` : `until ${t.waiting_for}`;
+      li.insertBefore(until, li.querySelector(":scope > .links"));
+      waitList.appendChild(li);
+    });
+    $("waiting-summary").textContent = `Waiting (${view.waiting.length})`;
+    $("waiting").hidden = view.waiting.length === 0;
+    $("later").hidden = false;
+    $("later").querySelector("h2").hidden = view.up_next.length === 0;
+    $("scroll-hint").hidden = view.up_next.length === 0 && view.rest.length === 0;
+  }
+
+  function renderSteps(main) {
+    const steps = $("steps");
+    steps.innerHTML = "";
+    const collapse = $("main-collapse");
+    collapse.hidden = !main.steps;
+    if (!main.steps) { steps.hidden = true; return; }
+    const folded = collapsedSteps.has(main.id);
+    collapse.setAttribute("aria-expanded", String(!folded));
+    collapse.title = collapse.ariaLabel = folded ? "Show steps" : "Hide steps";
+    main.steps.forEach((step, i) => {
+      const li = document.createElement("li");
+      li.dataset.step = i;
+      li.classList.toggle("checked", step.checked);
+      const box = document.createElement("input");
+      box.type = "checkbox";
+      box.id = `step-${i}`;
+      box.checked = step.checked;
+      const span = document.createElement("span");
+      span.className = "task-text";
+      span.textContent = step.text;
+      li.append(box, span);
+      steps.appendChild(li);
+    });
+    steps.hidden = folded;
+  }
+
+  function renderLinks(main) {
+    fillLinks($("links"), main.links || []);
+    $("links").hidden = false;
+  }
+
+  // One row per source: what it is, its label and a preview, opening it; and its saved copy beside it.
+  function fillLinks(el, links) {
+    el.innerHTML = "";
+    if (links.length === 0) {
+      const li = document.createElement("li");
+      li.className = "none";
+      li.textContent = "No links for this one.";
+      el.appendChild(li);
+    }
+    for (const link of links) {
+      const li = document.createElement("li");
+      const a = document.createElement("a");
+      a.className = "source";
+      a.href = link.url;
+      a.target = "_blank";
+      a.rel = "noopener";
+      a.innerHTML = '<span class="kind"></span><span class="body"><span class="label"></span><span class="preview"></span></span>';
+      a.querySelector(".kind").textContent = link.kind;
+      a.querySelector(".label").textContent = link.label;
+      a.querySelector(".preview").textContent = link.preview;
+      li.append(a);
+      // A source another app added (a Discord message) has no saved copy here; it opens at its source.
+      if (link.record_id) {
+        const saved = document.createElement("a");
+        saved.className = "saved";
+        saved.href = "/record/" + encodeURIComponent(link.record_id);
+        saved.target = "_blank";
+        saved.textContent = "saved copy";
+        li.append(saved);
+      }
+      el.appendChild(li);
+    }
+  }
+
+  async function act(action, body) {
+    const v = await call("POST", `/api/action/${action}`, body);
+    if (v) render(v);
+    return v;
+  }
+
+  $("done-btn").onclick = async () => {
+    if (!view.main) return;
+    const box = $("done-btn").getBoundingClientRect();
+    const finishedStep = view.main.step !== null;
+    celebrate(box.left + box.width / 2, box.top + box.height / 2, finishedStep);
+    await act("done", { task: view.main.id });
+  };
+
+  // ---------- the little celebration ----------
+  const WINS = ["Nice one.", "Done and dusted.", "Look at you go.", "That's off your plate.", "One less thing.",
+                "Crushed it.", "Momentum!", "Beautiful.", "On a roll."];
+  function doneToday() {
+    const start = new Date(); start.setHours(0, 0, 0, 0);
+    return (view.done_recent || []).filter((at) => new Date(at) >= start).length;
+  }
+  function chime() {
+    try {
+      const ctx = chime.ctx || (chime.ctx = new AudioContext());
+      [523.25, 783.99].forEach((freq, i) => {  // C5 then G5: a soft, bright "ding-ding"
+        const osc = ctx.createOscillator(), gain = ctx.createGain(), t = ctx.currentTime + i * 0.09;
+        osc.type = "sine"; osc.frequency.value = freq;
+        gain.gain.setValueAtTime(0.0001, t);
+        gain.gain.exponentialRampToValueAtTime(0.12, t + 0.02);
+        gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.5);
+        osc.connect(gain).connect(ctx.destination); osc.start(t); osc.stop(t + 0.55);
+      });
+    } catch (_) { /* no sound is fine */ }
+  }
+  function confetti(x, y, count) {
+    const canvas = $("confetti"), ctx = canvas.getContext("2d");
+    canvas.width = innerWidth; canvas.height = innerHeight;
+    const colors = ["#4F8A78", "#E9946E", "#F2C14E", "#F4A7B9", "#8CC7B5", "#B8A1E3"];
+    const bits = Array.from({ length: count }, () => {
+      const angle = Math.random() * Math.PI * 2, speed = 3 + Math.random() * 7;
+      return { x, y, vx: Math.cos(angle) * speed, vy: Math.sin(angle) * speed - 5, size: 4 + Math.random() * 5,
+               rot: Math.random() * 6, spin: (Math.random() - .5) * .3, color: colors[(Math.random() * colors.length) | 0],
+               round: Math.random() < .35 };
+    });
+    let frame = 0;
+    (function tick() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      for (const b of bits) {
+        b.vy += 0.22; b.vx *= 0.985; b.x += b.vx; b.y += b.vy; b.rot += b.spin;
+        ctx.save(); ctx.globalAlpha = Math.max(0, 1 - frame / 90); ctx.translate(b.x, b.y); ctx.rotate(b.rot);
+        ctx.fillStyle = b.color;
+        if (b.round) { ctx.beginPath(); ctx.arc(0, 0, b.size / 2, 0, 7); ctx.fill(); }
+        else ctx.fillRect(-b.size / 2, -b.size / 4, b.size, b.size / 2);
+        ctx.restore();
+      }
+      if (++frame < 95) requestAnimationFrame(tick); else ctx.clearRect(0, 0, canvas.width, canvas.height);
+    })();
+  }
+  function celebrate(x, y, small) {
+    confetti(x, y, small ? 40 : 90);
+    chime();
+    const n = doneToday() + 1;
+    const el = $("toast");
+    el.innerHTML = "";
+    const word = document.createElement("b");
+    word.textContent = WINS[(Math.random() * WINS.length) | 0];
+    el.append(word, ` ${n} done today`);
+    el.classList.add("show", "win");
+    clearTimeout(el._t);
+    el._t = setTimeout(() => el.classList.remove("show", "win"), 2600);
+  }
+  // Opens the to-do's help chat: the one already started for it, else a new one briefed on the to-do and its sources.
+  async function askForHelp(taskId, button) {
+    if (button) button.disabled = true;
+    const r = await call("POST", `/api/help/${encodeURIComponent(taskId)}`, { client: window.shellClientId || "" });
+    if (button) button.disabled = false;
+    if (r && !r.existing) toast("Your agent is on it in a new chat");
+  }
+  $("help-btn").onclick = () => { if (view.main) askForHelp(view.main.id, $("help-btn")); };
+  $("break-btn").onclick = async () => {
+    const btn = $("break-btn");
+    btn.disabled = true;
+    btn.textContent = "Breaking down...";
+    const v = await call("POST", `/api/breakdown/${encodeURIComponent(view.main.id)}`);
+    btn.disabled = false;
+    btn.textContent = "Break down";
+    if (v) render(v);
+  };
+  $("steps").addEventListener("change", (e) => {
+    const li = e.target.closest("li");
+    act("check_step", { task: view.main.id, step: Number(li.dataset.step), checked: e.target.checked });
+  });
+
+  // Double-click edits in place: Enter or clicking away saves, Escape cancels.
+  function startEdit(el) {
+    if (editing) return;
+    editing = el;
+    const row = el.closest("li.item");
+    if (row) row.draggable = false;  // so selecting text while editing doesn't start a drag
+    el.dataset.before = el.textContent;
+    el.contentEditable = "plaintext-only";
+    el.classList.add("editing");
+    el.focus();
+    document.getSelection().selectAllChildren(el);
+  }
+  async function endEdit(save) {
+    const el = editing;
+    if (!el) return;
+    editing = null;
+    const row = el.closest("li.item");
+    if (row && row.closest("#next-list, #rest-list")) row.draggable = true;
+    el.contentEditable = "false";
+    el.classList.remove("editing");
+    const text = el.textContent.trim();
+    if (!save || !text || text === el.dataset.before) { el.textContent = el.dataset.before; if (pending) render(pending); return; }
+    const stepLi = el.closest("#steps li");
+    if (stepLi) return act("edit", { task: view.main.id, step: Number(stepLi.dataset.step), text });
+    if (el === $("main-title") && view.main.step !== null) return act("edit", { task: view.main.id, step: view.main.step, text });
+    const id = el === $("main-title") ? view.main.id : el.closest("li").dataset.itemId;
+    return act("edit", { task: id, text });
+  }
+  document.addEventListener("keydown", (e) => {
+    if (!editing) return;
+    if (e.key === "Enter") { e.preventDefault(); endEdit(true); }
+    if (e.key === "Escape") { e.preventDefault(); endEdit(false); }
+  });
+  document.addEventListener("focusout", (e) => { if (e.target === editing) endEdit(true); });
+
+  // A single click waits a moment so a double-click can cancel it.
+  let clickTimer = null;
+  document.addEventListener("click", (e) => {
+    const text = e.target.closest(".task-text");
+    if (!text || text === editing || !view) return;
+    clearTimeout(clickTimer);
+    if (e.detail > 1) return;
+    clickTimer = setTimeout(async () => {
+      // A click on a step makes it the focus; a click on a list task toggles its sources.
+      const stepLi = text.closest("#steps li");
+      if (stepLi && view.main) { act("promote_step", { task: view.main.id, step: Number(stepLi.dataset.step) }); return; }
+      const itemLi = text.closest("#later li.item");
+      if (itemLi) toggleRowSources(itemLi.dataset.itemId);
+    }, 250);
+  });
+  document.addEventListener("dblclick", (e) => {
+    const text = e.target.closest(".task-text");
+    if (!text || (text === $("main-title") && !view.main)) return;
+    clearTimeout(clickTimer);
+    e.preventDefault();
+    startEdit(text);
+  });
+
+  // Add your own to-do: it goes to the top of Up next.
+  $("add-form").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const input = $("add-input");
+    const text = input.value.trim();
+    if (!text) return;
+    input.disabled = true;
+    let v;
+    if (isReminder(text)) {
+      const tz = Intl.DateTimeFormat().resolvedOptions().timeZone;
+      v = await call("POST", "/api/remind", { text, tz });
+      if (v) { render(v); toast(`Reminder set for ${v.reminder.label}`); }
+    } else {
+      v = await act("add", { text });
+      if (v) toast("Added to Up next");
+    }
+    input.disabled = false;
+    if (v) { input.value = ""; showHint(); }
+    input.focus();
+  });
+  // The icon in the box shows what Enter will do: add a to-do, or set a reminder.
+  function showHint() {
+    const reminder = isReminder($("add-input").value);
+    $("add-form").classList.toggle("reminder", reminder);
+    $("add-hint").innerHTML = reminder ? ICONS.bell : ICONS.plus;
+  }
+  $("add-input").addEventListener("input", showHint);
+  showHint();
+
+  // Edit and Delete, on list items and on the main task.
+  // The checkmark beside each task: check it off with a little celebration.
+  $("later").addEventListener("click", async (e) => {
+    const check = e.target.closest(".check");
+    if (!check) return;
+    e.stopPropagation();
+    const li = check.closest("li.item");
+    if (!li || li.classList.contains("completing")) return;
+    li.classList.add("completing");
+    li.draggable = false;
+    const box = check.getBoundingClientRect();
+    celebrate(box.left + box.width / 2, box.top + box.height / 2);
+    await new Promise((r) => setTimeout(r, 750));  // let the check and fold play before the list redraws
+    if (!(await act("done", { task: li.dataset.itemId }))) li.classList.remove("completing");
+  }, true);
+
+  async function remove(id) {
+    if (await act("delete", { task: id })) toast("Deleted");
+  }
+  $("main-delete").innerHTML = ICONS.trash;
+  $("main-source").innerHTML = ICONS.link;
+  $("main-back").innerHTML = ICONS.back;
+  $("main-collapse").innerHTML = ICONS.chevron;
+  $("main-collapse").onclick = () => {
+    if (!view.main) return;
+    const id = view.main.id;
+    if (collapsedSteps.has(id)) collapsedSteps.delete(id); else collapsedSteps.add(id);
+    localStorage.setItem("collapsedSteps", JSON.stringify([...collapsedSteps]));
+    renderSteps(view.main);
+  };
+  $("reminded-tag").innerHTML = `${ICONS.bell}<span>Reminder</span>`;
+  $("main-delete").onclick = () => view.main && remove(view.main.id);
+  $("main-back").onclick = () => { if (view?.main && view.main.step !== null) act("promote", { task: view.main.id }); };
+  function toggleMainSources() {
+    if (!view.main) return;
+    if ($("links").hidden) renderLinks(view.main); else $("links").hidden = true;
+    $("main-source").setAttribute("aria-expanded", String(!$("links").hidden));
+  }
+  $("main-source").onclick = toggleMainSources;
+  $("later").addEventListener("click", async (e) => {
+    const li = e.target.closest("li.item");
+    if (!li || editing) return;
+    if (e.target.closest(".focus-btn")) {
+      if (await act("promote", { task: li.dataset.itemId })) window.scrollTo({ top: 0, behavior: "smooth" });
+    } else if (e.target.closest(".help-btn")) askForHelp(li.dataset.itemId, e.target.closest(".help-btn"));
+    else if (e.target.closest(".delete-btn")) remove(li.dataset.itemId);
+    else if (!e.target.closest(".tools, .links, .task-text, button, a")) toggleRowSources(li.dataset.itemId);
+  });
+
+  // Drag a row to reorder Up next and Everything else (dragging between them works too).
+  // Holding it over the middle of another to-do (or the main one) instead parks it behind that one.
+  let dropInto = null;
+  function setDropInto(el) {
+    if (dropInto === el) return;
+    if (dropInto) dropInto.classList.remove("drop-into");
+    dropInto = el;
+    if (el) el.classList.add("drop-into");
+  }
+  $("main-title").addEventListener("dragover", (e) => {
+    if (!dragged || !view.main || dragged.dataset.itemId === view.main.id) return;
+    e.preventDefault();
+    setDropInto($("main-title"));
+  });
+  $("main-title").addEventListener("dragleave", () => { if (dropInto === $("main-title")) setDropInto(null); });
+  $("main-title").addEventListener("drop", (e) => { if (dragged) e.preventDefault(); });
+  $("later").addEventListener("dragstart", (e) => {
+    const li = e.target.closest && e.target.closest("li.item");
+    if (!li || !li.draggable) { e.preventDefault(); return; }
+    dragged = li;
+    li.classList.add("dragging");
+    e.dataTransfer.effectAllowed = "move";
+    e.dataTransfer.setData("text/plain", li.dataset.itemId);
+  });
+  $("later").addEventListener("dragover", (e) => {
+    if (!dragged) return;
+    const list = e.target.closest("#next-list, #rest-list");
+    if (!list) return;
+    e.preventDefault();
+    const over = e.target.closest("li.item");
+    if (!over) { setDropInto(null); if (!list.children.length) list.appendChild(dragged); return; }
+    if (over === dragged) { setDropInto(null); return; }
+    const box = over.getBoundingClientRect();
+    const y = (e.clientY - box.top) / box.height;
+    if (y > 0.25 && y < 0.75) { setDropInto(over); return; }
+    setDropInto(null);
+    over.parentNode.insertBefore(dragged, e.clientY < box.top + box.height / 2 ? over : over.nextSibling);
+  });
+  $("later").addEventListener("drop", (e) => { if (dragged) e.preventDefault(); });
+  $("later").addEventListener("dragend", async () => {
+    if (!dragged) return;
+    const li = dragged;
+    li.classList.remove("dragging");
+    if (dropInto) {
+      const on = dropInto === $("main-title") ? view.main.id : dropInto.dataset.itemId;
+      setDropInto(null);
+      dragged = null;
+      const v = await act("block", { task: li.dataset.itemId, on });
+      if (v) toast("Hidden until that one's done"); else render(pending || view);
+      return;
+    }
+    const order = [...$("next-list").children, ...$("rest-list").children].map((x) => x.dataset.itemId);
+    const before = [...view.up_next, ...view.rest].map((t) => t.id);
+    dragged = null;
+    if (order.join() === before.join()) { if (pending) render(pending); return; }
+    const v = await act("reorder", { order });
+    if (!v) render(pending || view);
+  });
+
+  async function load() {
+    const v = await call("GET", "/api/state");
+    if (v) { render(v); if (v.refreshing) poll(); }
+  }
+  function poll() {
+    clearTimeout(pollTimer);
+    pollTimer = setTimeout(async () => {
+      const v = await call("GET", "/api/state");
+      if (!v) return;
+      render(v);
+      if (v.refreshing) poll();
+    }, 3000);
+  }
+  load();
+  // A reminder whose time comes while the window is open shows up within a minute.
+  setInterval(() => { if (!document.hidden) load(); }, 60000);
+  // Coming back to the window later: re-read the list (and start a check if it's old).
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) load(); });
+</script>
+<!--SHELL_PAGE_SCRIPT-->
+</body>
+</html>

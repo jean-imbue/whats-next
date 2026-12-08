@@ -1,57 +1,49 @@
-# Your workspace
+<p align="center">
+  <img alt="What's Next" src="template.svg" width="480">
+</p>
 
-This folder is your agent's home: everything it knows, everything it builds,
-and the machinery that keeps it running.
+# What's Next
 
-## Creations
+<p align="center">
+  <a href="https://studio.imbue.com/open?git_url=https://github.com/jean-imbue/whats-next"><img alt="Open in Imbue Studio" height="64" src="https://img.shields.io/badge/Open%20in%20Imbue%20Studio-D8D1C0?style=for-the-badge"></a>
+</p>
 
-Broadly, in Imbue Studio you make "creations". These can be "code" (apps, skills, and
-the services behind them) or "data" (documents, images, notes).
+Didn't work? Create a Studio workspace and paste this to your agent:
+` /use-template https://github.com/jean-imbue/whats-next`
 
-Imbue Studio makes this easier by defining some conventions for the common things
-you'll want to make:
+## Why you care
 
-1. an "app" - something you can open as a tab and interact with
-2. a "skill" - teaches your agent how to do work you care about. A skill that
-   is automatically run on a schedule is called an "automation": a routine
-   (see `routines/` and the Routines app; the weekly Caretaker is the
-   built-in example)
-3. some "data" - documents, images, notes, or data created by your apps and
-   skills
-4. some "customizations" - changes to any of the above. Everything in Imbue Studio
-   can be modified by you!
+Your to-dos are scattered across Slack threads, meeting action items, docs people shared and your calendar, and working out what to do next eats the time you'd spend doing it. What's Next reads all of it and puts one thing in front of you, with a short list behind it that never shuffles or rewrites itself.
 
-## What's here
+## How to use it
 
-- `apps/` - Everything you can open as a tab: the built-in apps (chat, the
-  terminal, Files, the browser, System Monitor) and the apps your agent builds for you. (A shortcut
-  to `system/apps/`.)
-- `skills/` - Everything your agent knows how to do: the built-in skills and
-  the ones it has learned for you. (A shortcut to `.agents/skills/`.)
-- `routines/` - Everything that runs on a schedule, one file each; the
-  Routines app shows them. (A shortcut to `system/routines/`.)
-- `data/` - Your workspace's data: documents and project folders, files
-  you've uploaded, your agent's memories, and each app's stored data.
-- `docs/` - Guides to this workspace: what it is, how it works, and a history
-  of where it came from.
-- `system/` - The machinery that runs the workspace: the apps themselves,
-  background services, scripts, and configuration. You can look around (every
-  folder has a README), and your agent maintains it for you.
+Open the **What's Next** window. The big card at the top is your one next thing; the short list under it is what follows.
 
-A few housekeeping files live alongside them:
+- **Refresh.** It checks your sources by itself when the last check is over an hour old, or when you press refresh. It reads the last 14 days of Slack (your messages, DMs and mentions), Fellow action items and meeting notes, the Notion pages and Google Docs those link to, and your Google Calendar. New to-dos are added; nothing already on your list is dropped or reworded.
+- **Check off or delete.** Only you remove things. Each to-do shows where it came from (the Slack message, doc or meeting) one click away.
+- **Make something your focus.** Promote any to-do to the top card, or double-click one to edit its text.
+- **Add your own.** Type in the box at the bottom. Paste a link and it becomes the to-do's source. Write a reminder in plain words (`remind me to call Sam Friday at 3pm`) and it waits, then comes back on top.
+- **Park it.** Drag a to-do onto another to put it in **Waiting** until that one is done.
+- **Break it down.** On the top card, Claude splits the to-do into a few concrete steps you tick through.
+- **Ask for help.** Opens a new Imbue Studio chat already briefed on that to-do and its sources.
 
-- `README.md` - This file.
-- `AGENTS.md` - The standing instructions your agent follows. `CLAUDE.md`
-  loads it and adds a few Claude-only notes.
-- `CHANGELOG.md` and `UNABRIDGED_CHANGELOG.md` - What each release of the
-  workspace changed, in summary and in full.
-- `pyproject.toml` and `uv.lock` - The Python project definition; the tooling
-  requires them at the top level.
+Every source is optional: one that is not connected is skipped and noted, and the rest still work. The raw responses from each refresh are kept under `data/.apps/next-thing/`, so you can always see exactly what a to-do came from.
 
-## Where things are kept safe
+## Ideas for making it yours
 
-The workspace is a git repository: code and configuration changes are
-committed as your agent works. Everything under `data/` is deliberately kept
-out of git (it can be large, personal, or both) and is protected by the
-workspace's continuous encrypted backup instead, along with the rest of the
-workspace. See `docs/` for details.
+- Change the lookback from 14 days to a week or a month (`fetch.py`).
+- Add a source: GitHub review requests, Linear issues assigned to you, or starred Gmail threads.
+- Tune the planning prompt in `plan.py` to your own idea of priority, such as "today's meetings first" or "anything from my manager first".
+- Run a morning refresh as a routine and get a notification with your one thing for the day.
+- Nudge the Waiting list: bring a parked to-do back when it has waited more than three days.
+
+## What this is
+
+This repository is a published **Imbue Studio template**: a clean, bootable
+snapshot of what an agent built, ready to adapt into your own. It is NOT the
+generic workspace template -- it is this specific project.
+
+[`template.md`](template.md) is the full manifest -- what it is, how it
+works, what it needs to run, and what to adapt -- with the
+machine-readable half (recipe, requirements, and the environment it needs
+installed) in [`template.toml`](template.toml).

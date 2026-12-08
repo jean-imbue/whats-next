@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 240 160" width="240" height="160" role="img" aria-label="What's Next: one focus card above a short to-do list">
+  <rect width="240" height="160" rx="14" fill="#EBEFEA"/>
+  <!-- focus card -->
+  <rect x="22" y="16" width="196" height="64" rx="12" fill="#FFFFFF" fill-opacity="0.7" stroke="#D3E1DA"/>
+  <rect x="36" y="28" width="40" height="5" rx="2.5" fill="#4F8A78" fill-opacity="0.55"/>
+  <rect x="36" y="39" width="140" height="9" rx="4.5" fill="#111111"/>
+  <rect x="36" y="53" width="96" height="9" rx="4.5" fill="#111111" fill-opacity="0.85"/>
+  <rect x="148" y="56" width="56" height="16" rx="8" fill="#4F8A78"/>
+  <path d="M168.5 64l4 4 7.5-8" fill="none" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- up next list -->
+  <circle cx="32" cy="96" r="4.5" fill="none" stroke="#4F8A78" stroke-width="1.6"/>
+  <rect x="44" y="93" width="118" height="6" rx="3" fill="#111111" fill-opacity="0.7"/>
+  <line x1="22" y1="106" x2="218" y2="106" stroke="#D3E1DA"/>
+  <circle cx="32" cy="116" r="4.5" fill="none" stroke="#4F8A78" stroke-width="1.6"/>
+  <rect x="44" y="113" width="92" height="6" rx="3" fill="#111111" fill-opacity="0.7"/>
+  <rect x="142" y="113" width="22" height="6" rx="3" fill="#E9946E" fill-opacity="0.6"/>
+  <line x1="22" y1="126" x2="218" y2="126" stroke="#D3E1DA"/>
+  <!-- waiting -->
+  <rect x="22" y="134" width="196" height="14" rx="7" fill="#E9946E" fill-opacity="0.16"/>
+  <path d="M32 138.5l3.5 2.5-3.5 2.5" fill="none" stroke="#C4664A" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+  <rect x="42" y="139" width="50" height="4" rx="2" fill="#C4664A" fill-opacity="0.7"/>
+</svg>
